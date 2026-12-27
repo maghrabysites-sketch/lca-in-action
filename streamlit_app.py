@@ -10,12 +10,13 @@ st.set_page_config(page_title=course.NAME, page_icon=str(course.ROOT / "assets/m
 st.html(course.CSS)
 st.logo(str(course.ROOT / "assets/mark.svg"), size="large")
 page = st.navigation([
-    st.Page("pages/home.py", title="Home", default=True),
-    st.Page("pages/journey.py", title="See a process"),
-    st.Page("pages/lessons.py", title="Lessons and tests"),
-    st.Page("pages/matrix.py", title="Matrix sheet"),
-    st.Page("pages/register.py", title="Register"),
-    st.Page("pages/about.py", title="About"),
+    st.Page("views/home.py", title="Home", default=True),
+    st.Page("views/how.py", title="How it works"),
+    st.Page("views/journey.py", title="See a process"),
+    st.Page("views/lessons.py", title="Lessons and tests"),
+    st.Page("views/matrix.py", title="Matrix sheet"),
+    st.Page("views/register.py", title="Register"),
+    st.Page("views/about.py", title="About"),
 ], position="top")
 course.tabs()
 page.run()

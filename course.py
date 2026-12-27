@@ -10,7 +10,8 @@ from cryptography.fernet import Fernet, InvalidToken
 ROOT = Path(__file__).parent
 NAME = "LCA in Action"
 AUTHOR = "Eng. Maghraby Elseify"
-VERSION = "0.4.2"
+VERSION = "0.5.0"
+PASS = 80  # pass mark of every test, out of 100
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes
 
@@ -49,6 +50,7 @@ CSS = """<style>
 .syl{border-top:2px solid #142a63;margin-top:6px}.syl details{border-bottom:1px solid #cfdcf5}.syl summary{display:grid;grid-template-columns:74px 1fr auto;gap:12px;align-items:baseline;padding:15px 4px;cursor:pointer;list-style:none;font-size:18px}.syl summary::-webkit-details-marker{display:none}.syl summary:hover{background:#eef3fd}
 .syl summary>span:first-child{color:#4b567c;font-size:16px}.syl summary b{font-family:"Source Serif 4",Georgia,serif;font-size:21px;line-height:1.25}.syl em{font-style:normal;font-size:15px;color:#4b567c}.syl .open em{color:#11693a;font-weight:700}
 .syl dl{margin:0 0 16px 90px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:16px}.syl dt{color:#4b567c}.syl dd{margin:0}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;border-top:2px solid #142a63;max-width:820px}.steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;padding:18px 4px;border-bottom:1px solid #cfdcf5;margin:0!important}.steps li::before{content:counter(s);grid-row:1/3;font:700 34px/1 "Source Serif 4",Georgia,serif;color:#11693a}.steps b{font:700 22px/1.3 "Source Serif 4",Georgia,serif}.steps p{margin:4px 0 0;font-size:17px;line-height:1.5}
 .lead2{display:flex;gap:26px;align-items:center;border-left:6px solid #d9a400;padding:6px 0 6px 24px}.lead2 img{width:92px}.lead2 p{margin:0;max-width:62ch;line-height:1.5}.lead2 b{display:block;font:700 26px/1.25 "Source Serif 4",Georgia,serif}
 [data-testid="stPageLink"] a{border:2px solid #142a63;border-radius:8px;padding:10px 18px;min-height:48px;justify-content:center}
 .stApp .st-key-main_link [data-testid="stPageLink"] a{background:#142a63}.st-key-main_link [data-testid="stPageLink"] a *{color:#fff!important}
@@ -80,11 +82,11 @@ FULL = """<style>
 
 
 TABS = [
-    ("pages/home.py", "Home", ":material/home:"),
-    ("pages/journey.py", "Process", ":material/local_shipping:"),
-    ("pages/lessons.py", "Lessons", ":material/school:"),
-    ("pages/matrix.py", "Matrix", ":material/grid_on:"),
-    ("pages/register.py", "Register", ":material/how_to_reg:"),
+    ("views/home.py", "Home", ":material/home:"),
+    ("views/journey.py", "Process", ":material/local_shipping:"),
+    ("views/lessons.py", "Lessons", ":material/school:"),
+    ("views/matrix.py", "Matrix", ":material/grid_on:"),
+    ("views/register.py", "Register", ":material/how_to_reg:"),
 ]
 
 
@@ -98,7 +100,8 @@ def tabs():
 def foot():
     st.html(f'<p class="foot">{NAME}, version {VERSION}. Presented by {AUTHOR}. '
             "Trial version. All environmental values are invented for practice: do not use them in a real study.</p>")
-    st.page_link("pages/about.py", label="About this course")
+    st.page_link("views/how.py", label="How it works")
+    st.page_link("views/about.py", label="About this course")
 
 
 COOKIE, KEEP_DAYS = "lca_device", 365
@@ -152,7 +155,7 @@ def gate():
             wrong.append(now)
             st.error("This code is not right. Check it and try again.")
     st.caption("You receive the code from your trainer after you register.")
-    st.page_link("pages/register.py", label="Register for the training")
+    st.page_link("views/register.py", label="Register for the training")
     foot()
     st.stop()
 

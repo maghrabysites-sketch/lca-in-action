@@ -19,12 +19,12 @@ with st.container(key="hero"):
                 f'<div class="by" style="margin:0"><img src="{mark}" alt="">'
                 f"<p>Presented by<b>{course.AUTHOR}</b></p></div>")
         with st.container(key="main_link"):
-            st.page_link("pages/register.py", label="**Register**", width="stretch")
-        st.page_link("pages/lessons.py", label="**Open the lessons**", width="stretch")
+            st.page_link("views/register.py", label="**Register**", width="stretch")
+        st.page_link("views/lessons.py", label="**Open the lessons**", width="stretch")
 
 st.html('<div class="facts wide">' + "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in [
     ("Length", "10 days"), ("Effort", "About 90 minutes a day"), ("Level", "No LCA background"),
-    ("Method", "Paper first, then screen"), ("Pass mark", "80 out of 100"),
+    ("Method", "Paper first, then screen"), ("Pass mark", f"{course.PASS} out of 100"),
 ]) + "</div>")
 
 st.html('<div style="height:26px"></div>')
@@ -40,6 +40,7 @@ with left:
 
 **Learning starts with a mistake.** Try the question: a wrong answer shows you why that answer is wrong.
 """)
+    st.page_link("views/how.py", label="**See how it works**")
 with right:
     st.iframe((course.ROOT / "content/sample.html").read_text(encoding="utf-8"), height="content")
 
@@ -49,7 +50,7 @@ with st.container(key="band"):
     with left:
         st.header("Follow a product", anchor=False)
         st.markdown("See a T-shirt from the cotton field to the end of its life. Each moving picture is one process, with what goes in and what comes out.")
-        st.page_link("pages/journey.py", label="**See every process**")
+        st.page_link("views/journey.py", label="**See every process**")
     with right:
         journey = (course.ROOT / "content/journey.html").read_text(encoding="utf-8")
         st.iframe(journey.replace("<main>", '<main class="mini auto">'), height="content")

@@ -22,6 +22,8 @@ with st.container(key="hero"):
         with st.container(key="main_link"):
             st.page_link("views/register.py", label="**Register**", width="stretch")
         st.page_link("views/lessons.py", label="**Open the lessons**", width="stretch")
+        if not st.context.is_embedded:  # inside the front door, its own button does this
+            st.page_link(course.DOOR, label="**Download the app**", width="stretch")
 
 st.html('<div class="facts wide">' + "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in [
     ("Length", "10 days"), ("Effort", "About 90 minutes a day"), ("Level", "No LCA background"),

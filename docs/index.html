@@ -11,16 +11,45 @@
 <style>
 html,body{margin:0;height:100%;background:#142a63;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;opacity:0}
+.bar iframe{top:56px;height:calc(100dvh - 56px)}
+#bar{position:fixed;inset:0 0 auto;height:56px;box-sizing:border-box;display:none;align-items:center;gap:10px;padding:0 6px 0 14px;background:#142a63;color:#fff;font:16px/1.2 system-ui,sans-serif;z-index:2}.bar #bar{display:flex}
+#bar img{width:34px;height:34px}#bar b{flex:1;min-width:0}
+button{font:700 16px/1.2 system-ui,sans-serif;min-height:44px;border-radius:8px;cursor:pointer;border:2px solid transparent;padding:0 16px}button:focus-visible{outline:3px solid #6fd08a;outline-offset:2px}
+#get{background:#f2bd1d;color:#142a63}#hide{background:none;color:#fff;padding:0;width:44px;font-size:22px}
+dialog{max-width:440px;box-sizing:border-box;width:calc(100% - 32px);border:0;border-top:6px solid #d9a400;border-radius:4px;padding:24px;color:#16224a;font:17px/1.5 system-ui,sans-serif}dialog::backdrop{background:#0b1838b3}
+dialog h2{font:700 27px/1.2 Georgia,serif;margin:0 0 10px}dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin:6px 0}dialog h3{font-size:17px;margin:14px 0 4px}dialog p{color:#4b567c}dialog button{background:#142a63;color:#fff;margin-top:18px}
 .ready iframe{opacity:1;background:#fff}
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font:18px/1.5 system-ui,sans-serif;padding:24px}
-main img{width:132px;height:132px}h1{font:700 40px/1.1 Georgia,serif;margin:18px 0 6px}p{margin:0;color:#c9d5f3}#wait{margin-top:26px}
+main img{width:132px;height:132px}main h1{font:700 40px/1.1 Georgia,serif;margin:18px 0 6px}main p{margin:0;color:#c9d5f3}#wait{margin-top:26px}
 </style></head>
 <body>
 <main><img src="icon.svg" alt=""><h1>LCA in Action</h1><p>Presented by Eng. Maghraby Elseify</p><p id="wait" role="status">Opening the course…</p></main>
+<div id="bar"><img src="icon.svg" alt=""><b>LCA in Action</b><button id="get" type="button">Download the app</button><button id="hide" type="button" aria-label="Hide this bar">×</button></div>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">Download the app</h2><div id="steps"></div><p>It is free and needs an internet connection.</p><button type="button" id="ok">Close</button></dialog>
 <iframe id="app" title="LCA in Action course" allow="fullscreen; clipboard-write" src="https://lca-in-action.streamlit.app/?embed=true"></iframe>
 <script>
 // The opening screen covers the first seconds, while the app is still an empty page.
 document.getElementById('app').addEventListener('load',()=>setTimeout(()=>document.body.classList.add('ready'),3500));
 setTimeout(()=>document.body.classList.add('ready'),15000);
+
+// "Download the app" installs this page with its own icon. Browsers without an install window get the steps instead.
+const $=id=>document.getElementById(id),bar=on=>document.body.classList.toggle('bar',on);
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const STEPS={
+  android:['Android phone',['Open this page in Chrome.','Press the menu ⋮ at the top right.','Press <b>Add to Home screen</b>, then <b>Install</b>.']],
+  ios:['iPhone or iPad',['Open this page in Safari.','Press the Share button.','Press <b>Add to Home Screen</b>, then <b>Add</b>.']],
+  pc:['Computer',['Open this page in Chrome or Edge.','Press the install icon at the right end of the address bar.','Press <b>Install</b>.']]};
+let ask=null,hidden=false;
+try{hidden=sessionStorage.getItem('hide-bar')==='1'}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>bar(false));
+$('get').onclick=async()=>{
+  if(ask){const e=ask;ask=null;e.prompt();return}
+  const ua=navigator.userAgent,me=/android/i.test(ua)?'android':/iphone|ipad/i.test(ua)||(/mac/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':'pc';
+  $('steps').innerHTML=(me==='pc'?['pc','android','ios']:[me]).map(k=>`<h3>${STEPS[k][0]}</h3><ol>${STEPS[k][1].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('');
+  $('how').showModal()};
+$('ok').onclick=()=>$('how').close();
+$('hide').onclick=()=>{bar(false);try{sessionStorage.setItem('hide-bar','1')}catch(e){}};
+bar(!installed()&&!hidden);
 </script>
 </body></html>

@@ -12,7 +12,8 @@ NAME = "LCA in Action"
 AUTHOR = "Eng. Maghraby Elseify"
 BIO = ("Sustainability & Innovation Leader | Civil Engineer with 15 years in contracting, business management "
        "and EU-funded R&I | Circular Economy · Green Construction")
-VERSION = "0.5.2"
+DOOR = "https://maghrabysites-sketch.github.io/lca-in-action/"  # the page that installs the app with its own icon
+VERSION = "0.6.0"
 PASS = 80  # pass mark of every test, out of 100
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes

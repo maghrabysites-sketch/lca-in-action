@@ -1,4 +1,5 @@
 import base64
+import html
 
 import streamlit as st
 
@@ -75,6 +76,6 @@ for col, (t, d) in zip(st.columns(4, gap="medium"), [
 
 st.header("Your instructor", anchor=False)
 st.html(f'<div class="lead2"><img src="{mark}" alt=""><p><b>{course.AUTHOR}</b>'
-        "Civil engineer and communication consultant for European research and innovation projects. "
+        f"{html.escape(course.BIO)}<br>"
         "The course grew from real notes, questions and mistakes.</p></div>")
 course.foot()

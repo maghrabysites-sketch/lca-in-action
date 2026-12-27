@@ -6,7 +6,8 @@ st.title(f"About {course.NAME}", anchor=False)
 st.markdown(f"""
 This course teaches environmental life cycle assessment (LCA) to anyone who wants to use it.
 The open question and the moving pictures use everyday products. The first lessons use construction examples, and more fields will follow.
-It was created by **{course.AUTHOR}**.
+
+Created by **{course.AUTHOR}**  \n{course.BIO}
 
 ### What the numbers mean
 All environmental values in the lessons and sheets are **invented for practice**. They show the method, not real products.

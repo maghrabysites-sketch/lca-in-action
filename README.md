@@ -1,0 +1,24 @@
+# LCA in Action
+
+A training app that teaches life cycle assessment. It is for anyone who makes, buys, designs or studies products. The lessons use construction examples for now. Created by Eng. Maghraby Elseify.
+
+Trial version: all environmental values are invented for practice.
+
+## Run it
+    pip install -r requirements.txt
+    streamlit run streamlit_app.py
+
+## Settings (Streamlit: App settings, Secrets)
+    access_code = "at least 8 characters"
+    content_key = "the key that opens the lessons"
+    register_form = "https://docs.google.com/forms/d/e/.../viewform"
+
+Without `access_code` the lessons stay closed. Never write the code in this repository.
+
+## Where things are
+- `course.py`: course name, version, syllabus, access code check
+- `pages/`: the pages of the app
+- `content/`: open pages, and lessons as locked files
+
+## Rights
+All rights reserved.

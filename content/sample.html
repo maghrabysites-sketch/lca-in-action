@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Sample question</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:wght@700&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;padding:6px 6px 14px;color:#16224a;font:16px/1.45 "Atkinson Hyperlegible",sans-serif}
+.p{background:linear-gradient(90deg,transparent 33px,#c4201d 33px 34px,transparent 34px),repeating-linear-gradient(#fff 0 31px,#dfe8fa 31px 32px);border:1px solid #cfdcf5;border-radius:4px;box-shadow:0 10px 24px #16224a26;padding:18px 18px 18px 50px;min-height:0}
+h2{font:700 23px/1.25 "Source Serif 4",Georgia,serif;margin:0 0 8px}p{margin:0 0 12px}
+button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid #cfdcf5;border-radius:8px;padding:11px 14px;margin:0 0 9px;min-height:48px;cursor:pointer}
+button:not(:disabled):hover{border-color:#142a63}button:focus-visible{outline:3px solid #c4201d;outline-offset:1px}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{width:auto;flex:1;text-align:center;border:0;border-bottom:4px solid #cfdcf5;border-radius:0;padding:6px 2px;margin:0;font-weight:700}.tabs button[aria-pressed=true]{border-color:#11693a;color:#11693a}
+.y{border-color:#11693a;background:#e5f6ec}.n{border-color:#c4201d;background:#fdeceb}
+#f{background:#fff;border-radius:8px;padding:2px 0}#f:empty{display:none}</style></head><body><div class="p">
+<h2>Try one question</h2>
+<div class="tabs" id="tabs" role="group" aria-label="Choose an example"></div>
+<p id="q"></p>
+<div id="o"></div><div id="f" role="status"></div></div>
+<script>
+const Q=[
+{n:'At home',q:'A washing machine weighs 60 kg and lasts 2,000 washes. A family runs 1,000 washes. How much of the machine counts?',
+ o:[['60 kg, the weight of the machine',0,'That is its whole life. This family uses only part of it.'],['30 kg, half of its life',1,'1,000 of 2,000 washes is half of the life, so 0.5 × 60 kg = 30 kg.'],['60,000 kg, one machine per wash',0,'The same machine comes back for the next wash. Count the life used, not the number of washes.']]},
+{n:'At a café',q:'A reusable cup weighs 100 g and lasts 500 drinks. A café serves 250 drinks in it. How much of the cup counts?',
+ o:[['25 kg, one cup per drink',0,'The same cup comes back after washing. Count the life used, not the number of drinks.'],['100 g, the weight of the cup',0,'That is its whole life. These drinks use only part of it.'],['50 g, half of its life',1,'250 of 500 drinks is half of the life, so 0.5 × 100 g = 50 g. Washing the cup is counted separately.']]},
+{n:'On site',q:'A site shapes 200 concrete columns, one use per column. A steel formwork set weighs 300 kg and lasts 400 uses. How much steel counts?',
+ o:[['300 kg, the weight of the set',0,'That is the whole life of the set. This job uses only part of it.'],['150 kg, half of its life',1,'200 of 400 uses is half of the life, so 0.5 × 300 kg = 150 kg.'],['60,000 kg, one set per column',0,'The same set comes back for the next column. Count the life used, not the number of pours.']]}];
+const $=i=>document.getElementById(i),o=$('o'),f=$('f');
+function show(k){const O=Q[k].o;$('q').textContent=Q[k].q;o.textContent='';f.textContent='';[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+O.forEach(([t,ok,why])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{[...o.children].forEach((x,i)=>{x.disabled=true;if(O[i][1])x.className='y'});if(!ok)b.className='n';
+f.innerHTML='<p><b></b> <span></span></p>';f.querySelector('b').textContent=ok?'Right.':'Not this one.';f.querySelector('span').textContent=why};o.append(b)})}
+Q.forEach((x,k)=>{const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>show(k);$('tabs').append(b)});show(0);
+</script></body></html>

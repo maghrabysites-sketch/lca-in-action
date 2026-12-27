@@ -10,7 +10,7 @@ from cryptography.fernet import Fernet, InvalidToken
 ROOT = Path(__file__).parent
 NAME = "LCA in Action"
 AUTHOR = "Eng. Maghraby Elseify"
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 PASS = 80  # pass mark of every test, out of 100
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LCA in Action</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="An online short course on life cycle assessment. Presented by Eng. Maghraby Elseify.">
+<meta name="theme-color" content="#142a63">
+<meta name="apple-mobile-web-app-title" content="LCA in Action">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;background:#142a63;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;opacity:0}
+.ready iframe{opacity:1;background:#fff}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font:18px/1.5 system-ui,sans-serif;padding:24px}
+main img{width:132px;height:132px}h1{font:700 40px/1.1 Georgia,serif;margin:18px 0 6px}p{margin:0;color:#c9d5f3}#wait{margin-top:26px}
+</style></head>
+<body>
+<main><img src="icon.svg" alt=""><h1>LCA in Action</h1><p>Presented by Eng. Maghraby Elseify</p><p id="wait" role="status">Opening the course…</p></main>
+<iframe id="app" title="LCA in Action course" allow="fullscreen; clipboard-write" src="https://lca-in-action.streamlit.app/?embed=true"></iframe>
+<script>
+// The opening screen covers the first seconds, while the app is still an empty page.
+document.getElementById('app').addEventListener('load',()=>setTimeout(()=>document.body.classList.add('ready'),3500));
+setTimeout(()=>document.body.classList.add('ready'),15000);
+</script>
+</body></html>

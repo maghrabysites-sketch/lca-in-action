@@ -17,6 +17,7 @@ During the trial the lessons ask for no code. Add `ask_code = "yes"` to Secrets 
 
 ## Where things are
 - `course.py`: course name, version, syllabus, access code check
+- `docs/`: the front door with the app name and icon, served by GitHub Pages
 - `views/`: the pages of the app
 - `content/`: open pages, and lessons as locked files
 

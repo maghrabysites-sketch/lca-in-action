@@ -13,7 +13,7 @@ Trial version: all environmental values are invented for practice.
     content_key = "the key that opens the lessons"
     register_form = "https://docs.google.com/forms/d/e/.../viewform"
 
-Without `access_code` the lessons stay closed. Never write the code in this repository.
+During the trial the lessons ask for no code. Add `ask_code = "yes"` to Secrets to ask for `access_code`; without a good code the lessons then stay closed. Never write the code in this repository.
 
 ## Where things are
 - `course.py`: course name, version, syllabus, access code check

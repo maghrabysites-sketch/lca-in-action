@@ -10,7 +10,7 @@ from cryptography.fernet import Fernet, InvalidToken
 ROOT = Path(__file__).parent
 NAME = "LCA in Action"
 AUTHOR = "Eng. Maghraby Elseify"
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes
 
@@ -120,7 +120,9 @@ def _wrong():
 
 
 def gate():
-    """Stop the page until the visitor has typed the access code. Without a code in Secrets, lessons stay closed."""
+    """Ask for the access code only when Secrets say ask_code = "yes". In the trial phase the lessons are open."""
+    if setting("ask_code") != "yes":
+        return
     code = setting("access_code")
     if st.session_state.get("open"):
         if st.session_state.get("keep"):

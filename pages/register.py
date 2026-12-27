@@ -13,7 +13,7 @@ with left:
 **What happens next**
 1. You send the form.
 2. The trainer reads it and writes to you.
-3. You receive your access code by email.
+3. You receive the way into the lessons by email.
 
 **Your data**
 

@@ -5,19 +5,20 @@ import course
 st.title("How it works", anchor=False)
 st.html('<p class="lead">You think first, on paper. The screen then shows you what was right, what was wrong, and why.</p>')
 
-st.header("One day, five steps", anchor=False)
+st.header("One day, six steps", anchor=False)
 st.html('<ol class="steps">' + "".join(f"<li><b>{t}</b><p>{d}</p></li>" for t, d in [
     ("Worksheet", "Take a blank page and a pen. Solve the task from memory, with every source closed. There is nothing to upload. A scan or a photo helps you compare your work on the last day."),
-    ("Lesson", "Answer short questions by pressing a box. Every answer comes with its reason. Correct your worksheet in red as you go."),
+    ("Lesson", "Answer short questions by pressing a box. Every answer comes with its reason. Then correct your worksheet in red, point by point: what is often written, and what it should be."),
     ("Paper break", "Look at the map of the day, cover the screen, and redraw the map from memory."),
-    ("Test", f"The pass mark is {course.PASS} out of 100. If you do not pass, take a new test at the same level with other questions."),
+    ("Test", f"The pass mark is {course.PASS} out of 100. If you do not pass, take a new test at the same level with other questions. After the test, the key sentences of the day open for you to write by hand."),
+    ("Review", "On a later day, the questions you missed come back, until you answer them correctly after a night's sleep."),
     ("Proposal part", "Use the topic of the day in the LCA work package of a European project proposal."),
 ]) + "</ol>")
 
 st.header("Why you learn this way", anchor=False)
 for col, (t, d) in zip(st.columns(3, gap="medium"), [
     ("Retrieval practice", "You recall the idea before you see it. This shows what you really know, and helps you remember it."),
-    ("Learning from mistakes", "A wrong answer is a start. The page explains it, then checks the same idea later with a new question."),
+    ("Learning from mistakes", "A wrong answer is a start. The page explains it, links it to your earlier mistakes on the same idea, and checks it again later."),
     ("From habit to life cycle thinking", "**My learning indicators** show how your way of thinking moves, from one product to the whole life cycle."),
 ]):
     col.markdown(f"**{t}**  \n{d}")

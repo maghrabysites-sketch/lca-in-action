@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0B3D6E">
 <meta name="apple-mobile-web-app-title" content="Green-Mem LCA">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon-v2.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180-v2.png">
 <style>
 html,body{margin:0;height:100%;background:linear-gradient(160deg,#EAF4FC,#C9E0F4);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#10263F}
 iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;opacity:0;transition:opacity .4s}
@@ -73,7 +73,7 @@ main .card{margin:auto}
 </div></main>
 <iframe id="app" title="Green-Mem LCA Hub" allow="fullscreen; clipboard-write" src="https://green-mem-lca-sites.streamlit.app/?embed=true"></iframe>
 <div id="pill"><button id="install2" type="button">Download the app</button><button class="x" id="pillx" type="button" aria-label="Hide">×</button></div>
-<dialog id="how" aria-labelledby="howt"><h2 id="howt">Download the app</h2><div id="steps"></div><p>It is free and needs an internet connection.</p><p id="link" style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-weight:600" hidden></p><button type="button" id="copy">Copy the link</button><button type="button" id="closehow">Close</button></dialog>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">Download the app</h2><p id="state" role="status" hidden></p><button type="button" id="now" hidden>Install now</button><div id="steps"></div><p>It is free and needs an internet connection.</p><p id="link" style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-weight:600" hidden></p><button type="button" id="copy">Copy the link</button><button type="button" id="closehow">Close</button></dialog>
 <script>
 // "Download the app" installs this page with its own icon. Browsers that offer no install window get the steps instead.
 const $=id=>document.getElementById(id);
@@ -85,12 +85,20 @@ const STEPS={
   pc:['Computer',['Open this page in Chrome or Edge.','Press the install icon at the right end of the address bar.','Press <b>Install</b>.']]};
 let deferred=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-addEventListener('appinstalled',()=>showButtons(false));
+// Chrome may hold its install offer back until the page has been open for about 30 seconds, so an early press waits for it here.
+let waitTimer;
+const say=t=>{$('state').textContent=t;$('state').hidden=!t};
+const offer=()=>{clearTimeout(waitTimer);say('Ready to install.');$('now').hidden=false;$('steps').hidden=$('copy').hidden=true};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if($('how').open)offer()});
+$('now').addEventListener('click',()=>{$('how').close();if(deferred)doInstall()});
+addEventListener('appinstalled',()=>{showButtons(false);if($('how').open)$('how').close()});
 function doInstall(){
   if(deferred){const e=deferred;deferred=null;e.prompt();return}
   const ua=navigator.userAgent,me=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)||(/mac/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':'pc';
-  $('steps').innerHTML=(me==='pc'?['pc','android','ios']:[me]).map(k=>`<h3>${STEPS[k][0]}</h3><ol>${STEPS[k][1].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('');
+  $('steps').innerHTML=`<h3>${STEPS[me][0]}</h3><ol>${STEPS[me][1].map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  $('now').hidden=true;$('steps').hidden=$('copy').hidden=false;clearTimeout(waitTimer);
+  if('onbeforeinstallprompt' in window){say('Getting the install window ready. This can take up to 30 seconds, or use the steps below.');
+    waitTimer=setTimeout(()=>say('Your browser did not offer an install window. Please use the steps below, or check whether the app is already installed.'),40000)}else say('');
   $('copy').textContent='Copy the link';$('how').showModal()}
 $('install').addEventListener('click',doInstall);$('install2').addEventListener('click',doInstall);
 $('pillx').addEventListener('click',()=>$('pill').classList.remove('show'));

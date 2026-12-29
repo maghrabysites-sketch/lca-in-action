@@ -23,6 +23,9 @@ for col, (t, d) in zip(st.columns(3, gap="medium"), [
 ]):
     col.markdown(f"**{t}**  \n{d}")
 
+st.header("LCA Code of Practice", anchor=False)
+st.markdown("When you are not sure what to do, open the **LCA Code of Practice** on the lessons page. It has short articles on data, missing values, balance, CO₂e and checks. Each one shows where it comes from: ISO 14044, the European Union method, or a rule of this course. It is a draft under review, not an official standard.")
+
 st.header("What you need", anchor=False)
 st.markdown("""
 - Paper, a blue or black pen, and a red pen

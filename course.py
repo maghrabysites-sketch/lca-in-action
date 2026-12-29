@@ -13,7 +13,7 @@ AUTHOR = "Eng. Maghraby Elseify"
 BIO = ("Sustainability & Innovation Leader | Civil Engineer with 15 years in contracting, business management "
        "and EU-funded R&I | Circular Economy · Green Construction")
 DOOR = "https://maghrabysites-sketch.github.io/lca-in-action/"  # the page that installs the app with its own icon
-VERSION = "0.8.0"
+VERSION = "0.9.1"
 PASS = 80  # pass mark of every test, out of 100
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes
@@ -34,7 +34,7 @@ SYLLABUS = [
     (9, "Social LCA basics", "Beyond the environment", "Social and cost work, deliverables and risks"),
     (10, "Self-test: one mini LCA", "All four phases", "Defend your work package in front of the partners"),
 ]
-READY = 3  # days that learners can open now
+READY = 4  # days that learners can open now
 
 CSS = """<style>
 .block-container{max-width:1120px;padding-top:3.75rem;padding-bottom:3rem}

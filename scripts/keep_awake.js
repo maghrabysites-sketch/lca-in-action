@@ -4,10 +4,12 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   const page = await browser.newPage();
-  await page.goto('https://lca-in-action.streamlit.app/', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  const url = process.env.APP_URL || 'https://lca-in-action.streamlit.app/';
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
   const wake = page.getByRole('button', { name: /get this app back up/i });
   const title = page.frameLocator('iframe[title="streamlitApp"]').getByRole('heading', { name: 'LCA in Action' }).first();
-  await wake.or(title).first().waitFor({ timeout: 120000 }).catch(() => {});
+  // Whichever comes first: the sleep page with its button, or the course.
+  await Promise.any([wake.waitFor({ timeout: 120000 }), title.waitFor({ timeout: 120000 })]);
   if (await wake.isVisible()) {
     console.log('The app was asleep. Waking it.');
     await wake.click();

@@ -19,4 +19,6 @@ page = st.navigation([
     st.Page("views/about.py", title="About"),
 ], position="top")
 course.tabs()
+# Tells the front page (docs/index.html) that the course is open, so it can hide its "Wake it up" bar.
+st.html("<script>window.top.postMessage('lca-in-action-open','*')</script>", unsafe_allow_javascript=True)
 page.run()

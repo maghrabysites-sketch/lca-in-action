@@ -16,5 +16,10 @@ const { chromium } = require('playwright');
   }
   await title.waitFor({ timeout: 240000 });
   console.log('The app is awake and shows its title.');
+  // The lessons are locked files: open one page to see that the key still works.
+  await page.goto(new URL('boundary', url).href, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  const draw = page.frameLocator('iframe[title="streamlitApp"]').frameLocator('iframe').getByRole('heading', { name: 'Draw the LCA system boundary' });
+  await draw.waitFor({ timeout: 120000 });
+  console.log('The page Draw a boundary opens.');
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

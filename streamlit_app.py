@@ -13,6 +13,7 @@ page = st.navigation([
     st.Page("views/home.py", title="Home", default=True),
     st.Page("views/how.py", title="How it works"),
     st.Page("views/journey.py", title="See a process"),
+    st.Page("views/boundary.py", title="Draw a boundary"),
     st.Page("views/lessons.py", title="Lessons and tests"),
     st.Page("views/matrix.py", title="Matrix sheet"),
     st.Page("views/register.py", title="Register"),

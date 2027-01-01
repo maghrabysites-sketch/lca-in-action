@@ -54,6 +54,7 @@ with st.container(key="band"):
         st.header("Follow a product", anchor=False)
         st.markdown("See a T-shirt from the cotton field to the end of its life. Each moving picture is one process, with what goes in and what comes out.")
         st.page_link("views/journey.py", label="**See every process**")
+        st.page_link("views/boundary.py", label="**Draw a system boundary**")
     with right:
         journey = (course.ROOT / "content/journey.html").read_text(encoding="utf-8")
         st.iframe(journey.replace("<main>", '<main class="mini auto">'), height="content")

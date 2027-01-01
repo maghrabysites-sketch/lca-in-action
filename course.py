@@ -13,7 +13,7 @@ AUTHOR = "Eng. Maghraby Elseify"
 BIO = ("Sustainability & Innovation Leader | Civil Engineer with 15 years in contracting, business management "
        "and EU-funded R&I | Circular Economy · Green Construction")
 DOOR = "https://maghrabysites-sketch.github.io/lca-in-action/"  # the page that installs the app with its own icon
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 PASS = 80  # pass mark of every test, out of 100
 MIN_CODE = 8
 MAX_WRONG, WINDOW = 20, 15 * 60  # wrong codes allowed for the whole app in 15 minutes
@@ -87,6 +87,7 @@ FULL = """<style>
 TABS = [
     ("views/home.py", "Home", ":material/home:"),
     ("views/journey.py", "Process", ":material/local_shipping:"),
+    ("views/boundary.py", "Draw", ":material/draw:"),
     ("views/lessons.py", "Lessons", ":material/school:"),
     ("views/matrix.py", "Matrix", ":material/grid_on:"),
     ("views/register.py", "Register", ":material/how_to_reg:"),

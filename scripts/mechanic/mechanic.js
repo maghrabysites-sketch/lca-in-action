@@ -44,8 +44,10 @@ async function settle(page, where = 'first page') {
 }
 
 async function quick(browser, app, notes) {
-  const front = await fetch(app.frontPage);
-  if (!front.ok) throw new Error(`front page answers ${front.status}`);
+  if (app.frontPage) {
+    const front = await fetch(app.frontPage);
+    if (!front.ok) throw new Error(`front page answers ${front.status}`);
+  }
   const context = await browser.newContext();
   try {
     const { asleep, seconds } = await open(context, app);
@@ -73,6 +75,10 @@ async function everyPage(browser, app, notes) {
     let seen = 1;
     const { page } = await open(context, app);
     const tabs = frameOf(page).getByRole('tab');
+    if (app.tabs) { // a visitor must see exactly this many tabs: none missing, none that should be hidden
+      await tabs.nth(app.tabs - 1).waitFor({ timeout: MIN }).catch(() => {});
+      if (await tabs.count() !== app.tabs) throw new Error(`shows ${await tabs.count()} tabs, expected ${app.tabs}`);
+    }
     for (let i = 0; i < await tabs.count(); i++) {
       if (!await tabs.nth(i).isVisible()) continue;
       const name = (await tabs.nth(i).innerText()).trim().replace(/\s+/g, ' ');

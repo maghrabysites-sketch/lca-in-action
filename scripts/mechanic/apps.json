@@ -22,6 +22,13 @@
       "url": "https://green-mem-lca-sites.streamlit.app/",
       "title": "Green-Mem",
       "frontPage": "https://maghrabysites-sketch.github.io/lca-in-action/green-mem/"
+    },
+    {
+      "name": "SARGEX LCA",
+      "url": "https://sargex-lca-sites.streamlit.app/",
+      "title": "SARGEX LCA Hub",
+      "tabs": 7,
+      "wakeJob": "maghrabysites-sketch/sargex-lca-app"
     }
   ]
 }

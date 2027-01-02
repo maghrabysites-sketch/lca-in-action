@@ -24,7 +24,10 @@ async function open(context, app, url = app.url) {
   const wake = page.getByRole('button', { name: /get this app back up/i });
   const title = frameOf(page).getByText(app.title).filter({ visible: true }).first();
   await Promise.any([wake.waitFor({ timeout: 2 * MIN }), title.waitFor({ timeout: 2 * MIN })])
-    .catch(() => { throw new Error('shows neither its title nor the sleep page after 2 minutes'); });
+    .catch(async () => {
+      const seen = await frameOf(page).locator('body').innerText({ timeout: 10000 }).catch(() => 'the app frame did not answer');
+      throw new Error(`shows neither its title nor the sleep page after 2 minutes; it shows: ${seen.trim().replace(/\s+/g, ' ').slice(0, 120) || 'an empty page'}`);
+    });
   const asleep = await wake.isVisible();
   if (asleep) await wake.click();
   await title.waitFor({ timeout: 4 * MIN }).catch(() => { throw new Error('was asleep and did not wake in 4 minutes'); });
@@ -44,8 +47,10 @@ async function settle(page, where = 'first page') {
 }
 
 async function quick(browser, app, notes) {
-  const front = await fetch(app.frontPage);
-  if (!front.ok) throw new Error(`front page answers ${front.status}`);
+  if (app.frontPage) {
+    const front = await fetch(app.frontPage);
+    if (!front.ok) throw new Error(`front page answers ${front.status}`);
+  }
   const context = await browser.newContext();
   try {
     const { asleep, seconds } = await open(context, app);
@@ -56,23 +61,30 @@ async function quick(browser, app, notes) {
 
 async function wakeJob(browser, app, notes) {
   if (!app.wakeJob) { notes.push('wake-up job is in a private repository, not read here'); return; }
-  const answer = await fetch(`https://api.github.com/repos/${app.wakeJob}/actions/workflows/keep-awake.yml/runs?per_page=30&status=success`,
-    { headers: process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {} });
-  if (!answer.ok) { notes.push(`wake-up job not readable (${answer.status})`); return; }
-  const times = [Date.now(), ...(await answer.json()).workflow_runs.map(r => Date.parse(r.run_started_at))]
-    .filter(t => Date.now() - t < config.deepEveryDays * 86400000);
-  const gaps = times.slice(1).map((t, i) => (times[i] - t) / 3600000);
-  const longest = gaps.length ? Math.max(...gaps) : Infinity;
+  const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+  const job = `https://api.github.com/repos/${app.wakeJob}/actions/workflows/keep-awake.yml`;
+  const [about, runs] = await Promise.all([fetch(job, { headers }), fetch(`${job}/runs?per_page=30&status=success`, { headers })]);
+  if (!about.ok || !runs.ok) { notes.push(`wake-up job not readable (${about.status}, ${runs.status})`); return; }
+  const { state, created_at } = await about.json();
+  if (state !== 'active') throw new Error(`wake-up job is switched off (${state})`);
+  // Visits of the last days, newest first. A new job counts from the day it was made.
+  const times = [Date.now(), ...(await runs.json()).workflow_runs.map(r => Date.parse(r.run_started_at)), Date.parse(created_at)]
+    .filter((t, i) => i <= 1 || Date.now() - t < config.deepEveryDays * 86400000);
+  const longest = Math.max(...times.slice(1).map((t, i) => (times[i] - t) / 3600000));
   notes.push(`longest gap between wake-ups ${longest.toFixed(1)} h`);
   if (longest > MAX_WAKE_GAP_HOURS) throw new Error(`wake-up job left ${longest.toFixed(1)} h without a visit`);
 }
 
 async function everyPage(browser, app, notes) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ reducedMotion: 'reduce' }); // moving 3D overloads the test machine
   try {
     let seen = 1;
     const { page } = await open(context, app);
     const tabs = frameOf(page).getByRole('tab');
+    if (app.tabs) { // a visitor must see exactly this many tabs: none missing, none that should be hidden
+      await tabs.nth(app.tabs - 1).waitFor({ timeout: MIN }).catch(() => {});
+      if (await tabs.count() !== app.tabs) throw new Error(`shows ${await tabs.count()} tabs, expected ${app.tabs}`);
+    }
     for (let i = 0; i < await tabs.count(); i++) {
       if (!await tabs.nth(i).isVisible()) continue;
       const name = (await tabs.nth(i).innerText()).trim().replace(/\s+/g, ' ');
@@ -95,6 +107,13 @@ async function everyPage(browser, app, notes) {
 async function together(browser, app, notes) {
   const contexts = await Promise.all(Array.from({ length: config.visitorsAtOnce }, () => browser.newContext()));
   try {
+    // This step tests the server. Eight 3D drawings on one small machine would only test the machine, so 3D is off here.
+    await Promise.all(contexts.map(c => c.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/i.test(type) ? null : original.call(this, type, ...rest);
+      };
+    })));
     const results = await Promise.allSettled(contexts.map(c => open(c, app)));
     const bad = results.filter(r => r.status === 'rejected');
     if (bad.length) throw new Error(`${bad.length} of ${results.length} visitors at once failed: ${bad[0].reason.message.split('\n')[0]}`);
@@ -103,7 +122,7 @@ async function together(browser, app, notes) {
 }
 
 async function phone(browser, app, notes) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   try {
     const { page } = await open(context, app);
     const extra = await frameOf(page).locator('[data-testid="stMain"]').evaluate(e => e.scrollWidth - e.clientWidth);
@@ -118,9 +137,12 @@ async function phone(browser, app, notes) {
   for (const app of apps) {
     const row = { name: app.name, notes: [], faults: [] };
     for (const step of deep ? [quick, wakeJob, everyPage, together, phone] : [quick, wakeJob]) {
+      const start = Date.now();
       try {
         await step(browser, app, row.notes);
+        console.log(`${step.name}: ${Math.round((Date.now() - start) / 1000)} s`);
       } catch (first) {
+        console.log(`${step.name}: failed after ${Math.round((Date.now() - start) / 1000)} s: ${first.message.split('\n')[0]}`);
         if (step === wakeJob) { row.faults.push(first.message); continue; }
         // One more try, so a short network problem is not reported as a fault.
         try {

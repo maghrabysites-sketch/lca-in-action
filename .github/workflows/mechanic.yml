@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false   # a fault in one app must not stop the check of the others
       matrix:
-        app: ["LCA in Action", "MagBIO LCA", "Green-Mem LCA"]   # names from scripts/mechanic/apps.json
+        app: ["LCA in Action", "MagBIO LCA", "Green-Mem LCA", "SARGEX LCA"]   # names from scripts/mechanic/apps.json
     name: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4

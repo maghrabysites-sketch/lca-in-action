@@ -1,0 +1,27 @@
+{
+  "deepEveryDays": 3,
+  "visitorsAtOnce": 8,
+  "apps": [
+    {
+      "name": "LCA in Action",
+      "url": "https://lca-in-action.streamlit.app/",
+      "title": "LCA in Action",
+      "frontPage": "https://maghrabysites-sketch.github.io/lca-in-action/",
+      "pages": ["how", "journey", "boundary", "lessons", "matrix", "register", "about"],
+      "wakeJob": "maghrabysites-sketch/lca-in-action"
+    },
+    {
+      "name": "MagBIO LCA",
+      "url": "https://magbio-lca-efb.streamlit.app/",
+      "title": "MagBIO LCA Hub",
+      "frontPage": "https://maghrabysites-sketch.github.io/magbio-lca-app/",
+      "wakeJob": "maghrabysites-sketch/magbio-lca-app"
+    },
+    {
+      "name": "Green-Mem LCA",
+      "url": "https://green-mem-lca-sites.streamlit.app/",
+      "title": "Green-Mem",
+      "frontPage": "https://maghrabysites-sketch.github.io/lca-in-action/green-mem/"
+    }
+  ]
+}

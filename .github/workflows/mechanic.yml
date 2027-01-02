@@ -1,0 +1,35 @@
+name: LCA Hubs Mechanic
+on:
+  schedule:
+    - cron: "23 3 * * *"   # every day; the deep check runs every 3rd day (scripts/mechanic/apps.json)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Which check
+        type: choice
+        options: [auto, quick, deep]
+        default: auto
+  push:
+    paths: [".github/workflows/mechanic.yml", "scripts/mechanic/**"]
+permissions:
+  contents: read
+concurrency:
+  group: mechanic
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false   # a fault in one app must not stop the check of the others
+      matrix:
+        app: ["LCA in Action", "MagBIO LCA", "Green-Mem LCA"]   # names from scripts/mechanic/apps.json
+    name: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1
+      - run: node scripts/mechanic/mechanic.js
+        env:
+          CHANNEL: chrome
+          APP: ${{ matrix.app }}
+          MODE: ${{ inputs.mode || (github.event_name == 'push' && 'deep') || 'auto' }}
+          GITHUB_TOKEN: ${{ github.token }}

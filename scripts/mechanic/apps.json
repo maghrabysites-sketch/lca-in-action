@@ -27,6 +27,7 @@
       "name": "SARGEX LCA",
       "url": "https://sargex-lca-sites.streamlit.app/",
       "title": "SARGEX LCA Hub",
+      "frontPage": "https://maghrabysites-sketch.github.io/sargex-lca-app/",
       "tabs": 7,
       "wakeJob": "maghrabysites-sketch/sargex-lca-app"
     }

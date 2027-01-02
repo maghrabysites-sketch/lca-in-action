@@ -24,7 +24,10 @@ async function open(context, app, url = app.url) {
   const wake = page.getByRole('button', { name: /get this app back up/i });
   const title = frameOf(page).getByText(app.title).filter({ visible: true }).first();
   await Promise.any([wake.waitFor({ timeout: 2 * MIN }), title.waitFor({ timeout: 2 * MIN })])
-    .catch(() => { throw new Error('shows neither its title nor the sleep page after 2 minutes'); });
+    .catch(async () => {
+      const seen = await frameOf(page).locator('body').innerText({ timeout: 10000 }).catch(() => 'the app frame did not answer');
+      throw new Error(`shows neither its title nor the sleep page after 2 minutes; it shows: ${seen.trim().replace(/\s+/g, ' ').slice(0, 120) || 'an empty page'}`);
+    });
   const asleep = await wake.isVisible();
   if (asleep) await wake.click();
   await title.waitFor({ timeout: 4 * MIN }).catch(() => { throw new Error('was asleep and did not wake in 4 minutes'); });
@@ -73,7 +76,7 @@ async function wakeJob(browser, app, notes) {
 }
 
 async function everyPage(browser, app, notes) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ reducedMotion: 'reduce' }); // moving 3D overloads the test machine
   try {
     let seen = 1;
     const { page } = await open(context, app);
@@ -119,7 +122,7 @@ async function together(browser, app, notes) {
 }
 
 async function phone(browser, app, notes) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   try {
     const { page } = await open(context, app);
     const extra = await frameOf(page).locator('[data-testid="stMain"]').evaluate(e => e.scrollWidth - e.clientWidth);

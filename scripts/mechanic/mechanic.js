@@ -7,6 +7,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps.json'), 'utf8'));
+const apps = config.apps.filter(a => !process.env.APP || a.name === process.env.APP);
+if (!apps.length) { console.error(`No app named ${process.env.APP} in apps.json`); process.exit(1); }
 const mode = process.env.MODE || 'auto';
 const today = Math.floor(Date.now() / 86400000);
 const deep = mode === 'deep' || (mode === 'auto' && today % config.deepEveryDays === 0);
@@ -52,8 +54,8 @@ async function quick(browser, app, notes) {
   } finally { await context.close(); }
 }
 
-async function wakeJob(app, notes) {
-  if (!app.wakeJob) return;
+async function wakeJob(browser, app, notes) {
+  if (!app.wakeJob) { notes.push('wake-up job is in a private repository, not read here'); return; }
   const answer = await fetch(`https://api.github.com/repos/${app.wakeJob}/actions/workflows/keep-awake.yml/runs?per_page=30&status=success`,
     { headers: process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {} });
   if (!answer.ok) { notes.push(`wake-up job not readable (${answer.status})`); return; }
@@ -113,7 +115,7 @@ async function phone(browser, app, notes) {
 (async () => {
   const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
   const report = { date: new Date().toISOString(), check: deep ? 'deep' : 'quick', apps: [] };
-  for (const app of config.apps) {
+  for (const app of apps) {
     const row = { name: app.name, notes: [], faults: [] };
     for (const step of deep ? [quick, wakeJob, everyPage, together, phone] : [quick, wakeJob]) {
       try {

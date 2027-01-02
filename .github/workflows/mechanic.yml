@@ -18,12 +18,18 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false   # a fault in one app must not stop the check of the others
+      matrix:
+        app: ["LCA in Action", "MagBIO LCA", "Green-Mem LCA"]   # names from scripts/mechanic/apps.json
+    name: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1
       - run: node scripts/mechanic/mechanic.js
         env:
           CHANNEL: chrome
+          APP: ${{ matrix.app }}
           MODE: ${{ inputs.mode || (github.event_name == 'push' && 'deep') || 'auto' }}
           GITHUB_TOKEN: ${{ github.token }}

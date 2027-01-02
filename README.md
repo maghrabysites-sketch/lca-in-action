@@ -23,3 +23,6 @@ During the trial the lessons ask for no code. Add `ask_code = "yes"` to Secrets 
 
 ## Rights
 All rights reserved.
+
+## LCA Hubs Mechanic
+`.github/workflows/mechanic.yml` opens every LCA app each day like a visitor: front page, app, title, error boxes, and it wakes a sleeping app. Every third day it also opens every page and tab, sends 8 visitors at once and checks phone width. It reports and changes nothing. To add an app, add it to `scripts/mechanic/apps.json` and its name to the list in the workflow. To change the rhythm, edit `deepEveryDays` there.

@@ -25,7 +25,7 @@ jobs:
         app: ["LCA in Action", "MagBIO LCA", "Green-Mem LCA", "SARGEX LCA"]   # names from scripts/mechanic/apps.json
     name: ${{ matrix.app }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1
       - run: node scripts/mechanic/mechanic.js
         env:

@@ -1,0 +1,29 @@
+name: LCA Hubs Mechanic
+on:
+  schedule:
+    - cron: "23 3 * * *"   # every day; the deep check runs every 3rd day (scripts/mechanic/apps.json)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Which check
+        type: choice
+        options: [auto, quick, deep]
+        default: auto
+  push:
+    paths: [".github/workflows/mechanic.yml", "scripts/mechanic/**"]
+permissions:
+  contents: read
+concurrency:
+  group: mechanic
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1
+      - run: node scripts/mechanic/mechanic.js
+        env:
+          CHANNEL: chrome
+          MODE: ${{ inputs.mode || (github.event_name == 'push' && 'deep') || 'auto' }}
+          GITHUB_TOKEN: ${{ github.token }}

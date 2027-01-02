@@ -58,13 +58,16 @@ async function quick(browser, app, notes) {
 
 async function wakeJob(browser, app, notes) {
   if (!app.wakeJob) { notes.push('wake-up job is in a private repository, not read here'); return; }
-  const answer = await fetch(`https://api.github.com/repos/${app.wakeJob}/actions/workflows/keep-awake.yml/runs?per_page=30&status=success`,
-    { headers: process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {} });
-  if (!answer.ok) { notes.push(`wake-up job not readable (${answer.status})`); return; }
-  const times = [Date.now(), ...(await answer.json()).workflow_runs.map(r => Date.parse(r.run_started_at))]
-    .filter(t => Date.now() - t < config.deepEveryDays * 86400000);
-  const gaps = times.slice(1).map((t, i) => (times[i] - t) / 3600000);
-  const longest = gaps.length ? Math.max(...gaps) : Infinity;
+  const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+  const job = `https://api.github.com/repos/${app.wakeJob}/actions/workflows/keep-awake.yml`;
+  const [about, runs] = await Promise.all([fetch(job, { headers }), fetch(`${job}/runs?per_page=30&status=success`, { headers })]);
+  if (!about.ok || !runs.ok) { notes.push(`wake-up job not readable (${about.status}, ${runs.status})`); return; }
+  const { state, created_at } = await about.json();
+  if (state !== 'active') throw new Error(`wake-up job is switched off (${state})`);
+  // Visits of the last days, newest first. A new job counts from the day it was made.
+  const times = [Date.now(), ...(await runs.json()).workflow_runs.map(r => Date.parse(r.run_started_at)), Date.parse(created_at)]
+    .filter((t, i) => i <= 1 || Date.now() - t < config.deepEveryDays * 86400000);
+  const longest = Math.max(...times.slice(1).map((t, i) => (times[i] - t) / 3600000));
   notes.push(`longest gap between wake-ups ${longest.toFixed(1)} h`);
   if (longest > MAX_WAKE_GAP_HOURS) throw new Error(`wake-up job left ${longest.toFixed(1)} h without a visit`);
 }

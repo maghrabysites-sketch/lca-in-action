@@ -101,6 +101,13 @@ async function everyPage(browser, app, notes) {
 async function together(browser, app, notes) {
   const contexts = await Promise.all(Array.from({ length: config.visitorsAtOnce }, () => browser.newContext()));
   try {
+    // This step tests the server. Eight 3D drawings on one small machine would only test the machine, so 3D is off here.
+    await Promise.all(contexts.map(c => c.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/i.test(type) ? null : original.call(this, type, ...rest);
+      };
+    })));
     const results = await Promise.allSettled(contexts.map(c => open(c, app)));
     const bad = results.filter(r => r.status === 'rejected');
     if (bad.length) throw new Error(`${bad.length} of ${results.length} visitors at once failed: ${bad[0].reason.message.split('\n')[0]}`);
@@ -124,9 +131,12 @@ async function phone(browser, app, notes) {
   for (const app of apps) {
     const row = { name: app.name, notes: [], faults: [] };
     for (const step of deep ? [quick, wakeJob, everyPage, together, phone] : [quick, wakeJob]) {
+      const start = Date.now();
       try {
         await step(browser, app, row.notes);
+        console.log(`${step.name}: ${Math.round((Date.now() - start) / 1000)} s`);
       } catch (first) {
+        console.log(`${step.name}: failed after ${Math.round((Date.now() - start) / 1000)} s: ${first.message.split('\n')[0]}`);
         if (step === wakeJob) { row.faults.push(first.message); continue; }
         // One more try, so a short network problem is not reported as a fault.
         try {
